@@ -1,0 +1,71 @@
+{
+    auto_https off
+    admin off
+    persist_config off
+    frankenphp
+}
+
+:80 {
+    bind 0.0.0.0 ::
+    root * /app/pub
+    encode zstd gzip
+
+    header {
+        X-Frame-Options "SAMEORIGIN"
+        X-Content-Type-Options "nosniff"
+    }
+
+    handle /static/* {
+        route {
+            @static_version {
+                path_regexp staticver ^/static/version[0-9]+/(.*)$
+            }
+            rewrite @static_version /static/{re.staticver.1}
+            @staticfile {
+                file
+            }
+            handle @staticfile {
+                file_server
+            }
+            @static_path {
+                path_regexp staticpath ^/static/(.*)$
+            }
+            rewrite @static_path /static.php?resource={re.staticpath.1}&{query}
+            @php_static {
+                path *.php
+            }
+            php_server @php_static
+        }
+    }
+
+    handle /media/* {
+        route {
+            @mediafile {
+                file
+            }
+            handle @mediafile {
+                file_server
+            }
+            @media_path {
+                path_regexp mediapath ^/media/(.*)$
+            }
+            rewrite @media_path /get.php?resource={re.mediapath.1}&{query}
+            @php_media {
+                path *.php
+            }
+            php_server @php_media
+        }
+    }
+
+    route {
+        @notfile {
+            not file
+        }
+        rewrite @notfile /index.php
+        @php_main {
+            path *.php
+        }
+        php_server @php_main
+        file_server
+    }
+}

@@ -1,0 +1,4 @@
+tls:
+  certificates:
+    - certFile: /certs/magento-frankenphp.loc.pem
+      keyFile: /certs/magento-frankenphp.loc-key.pem

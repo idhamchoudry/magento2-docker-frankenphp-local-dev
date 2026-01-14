@@ -1,0 +1,36 @@
+http:
+  routers:
+    magento_http:
+      entryPoints:
+        - web
+      rule: Host(`magento-frankenphp.loc`)
+      middlewares:
+        - redirect_https
+      service: magento_svc
+
+    magento_https:
+      entryPoints:
+        - websecure
+      rule: Host(`magento-frankenphp.loc`)
+      tls: {}
+      middlewares:
+        - forwarded_headers
+      service: magento_svc
+
+  middlewares:
+    redirect_https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+    forwarded_headers:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Proto: "https"
+          X-Forwarded-Port: "443"
+
+  services:
+    magento_svc:
+      loadBalancer:
+        servers:
+          - url: "http://magento-frankenphp:80"

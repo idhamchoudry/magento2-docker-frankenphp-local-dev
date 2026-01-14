@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+
+# Magento project
+src/
+
+# Docker
+**/docker-compose.override.yml
+**/*.pid
+
+# Traefik local certs
+traefik/certs/
